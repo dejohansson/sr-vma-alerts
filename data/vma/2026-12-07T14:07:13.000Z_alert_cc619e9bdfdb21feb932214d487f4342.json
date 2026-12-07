@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-07T15:07:13+01:00",
+  "alerts": [
+    {
+      "identifier": "SRCAP20261207150659E",
+      "sender": "https://vmaapi.sr.se",
+      "sent": "2026-12-07T15:06:59+01:00",
+      "status": "Exercise",
+      "msgType": "Cancel",
+      "scope": "Public",
+      "references": "https://vmaapi.sr.se,SRCAP20261207140004E,2026-12-07T14:00:04+01:00",
+      "note": null,
+      "incidents": "SRVMA20261207140004E",
+      "info": null
+    }
+  ]
+}
