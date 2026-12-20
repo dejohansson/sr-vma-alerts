@@ -20,27 +20,46 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   get-vma:
     name: Get VMA
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
-          token: ${{secrets.GH_PAT}}
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
 
       - name: Get VMA
         run: ./scripts/get-vma.sh
 
       - name: Commit and push
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/
           git diff --staged
-          git diff --staged --quiet || git commit -m "chore(data): Update VMA data"
-          git push
+          if git diff --staged --quiet; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(data): Update VMA data"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" HEAD
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger site deploy
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_NAME: ${{ github.ref_name }}
+        run: gh workflow run build-and-deploy-site.yaml --ref "$REF_NAME"
